@@ -42,3 +42,7 @@ htmlcov/
 .codegraph
 /docs/superpowers
 .understand-anything
+
+# homelab: chave Pexels local, nunca versionar
+.pexels-key
+config.homelab.toml.bak
