@@ -1,0 +1,39 @@
+# Overlay local do homelab-ai — NÃO vem do upstream (fica em .git/info/exclude).
+# Merge automático com docker-compose.yml do MPT.
+#
+# Decisões (ver SETUP-NOTES.md):
+#  - API remapeada p/ 127.0.0.1:8081 no host (:8080 é do SearXNG).
+#  - Containers entram na rede `docker_default` (a do compose do homelab) p/
+#    resolver `ollama:11434` pelo nome de serviço.
+#  - mem_limit 6g em cada serviço (RAM da máquina é apertada; ajustar com
+#    `docker stats` durante um render real).
+#  - restart: unless-stopped (não "always").
+
+# Build compartilhado: usa mirrors oficiais (Debian/PyPI), não os mirrors CN do
+# Dockerfile do upstream (esta máquina não está na China).
+x-build: &build
+  context: .
+  dockerfile: Dockerfile
+  args:
+    DOCKER_BUILD_MIRROR: default
+    PIP_USE_OFFICIAL: "1"
+
+services:
+  webui:
+    build: *build
+    mem_limit: 6g
+    restart: unless-stopped
+    networks: [default, homelab]
+
+  api:
+    build: *build
+    ports: !override
+      - "127.0.0.1:8081:8080"
+    mem_limit: 6g
+    restart: unless-stopped
+    networks: [default, homelab]
+
+networks:
+  homelab:
+    external: true
+    name: docker_default
